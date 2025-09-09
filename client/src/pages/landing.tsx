@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Music, Star, Users, Calendar, TrendingUp, MessageCircle } from "lucide-react";
+import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Landing() {
@@ -44,7 +44,7 @@ export default function Landing() {
             {/* Right Side */}
             <div className="flex items-center space-x-3">
               <Button variant="ghost" size="icon" data-testid="button-search">
-                <Music className="h-5 w-5" />
+                <Search className="h-5 w-5" />
               </Button>
               <ThemeToggle />
             </div>
@@ -56,11 +56,13 @@ export default function Landing() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center">
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6" data-testid="text-hero-title">
-            Discover & Rate Music
+            Rate Albums and Songs
           </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
-            Join a community of music lovers to discover new artists, rate albums, 
-            share reviews, sync your streaming playlists, and create monthly music capsules with friends.
+          <p className="text-xl text-muted-foreground mb-4 max-w-3xl mx-auto">
+            Discover new music. Save those you want to listen to, share and talk with your friends.
+          </p>
+          <p className="text-lg text-accent mb-8 font-medium">
+            The social app for music lovers.
           </p>
           <Button size="lg" asChild data-testid="button-get-started">
             <a href="/api/login" className="text-lg px-8 py-3">
@@ -174,7 +176,7 @@ export default function Landing() {
       <footer className="bg-card border-t border-border mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center text-muted-foreground">
-            <p>&copy; 2024 TuneHeadz. Discover music together.</p>
+            <p>&copy; 2024 TuneHeadz. The social app for music lovers.</p>
           </div>
         </div>
       </footer>
