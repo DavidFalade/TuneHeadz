@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useSpotify } from "@/hooks/useSpotify";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -15,11 +16,12 @@ import PopularSidebar from "@/components/popular-sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Music } from "lucide-react";
+import { Plus, Music, CheckCircle } from "lucide-react";
 
 export default function Home() {
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isConnected, profile, connect, isConnecting } = useSpotify();
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -219,20 +221,49 @@ export default function Home() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <Music className="h-5 w-5 text-green-500" />
-                  <span>Connect Your Music</span>
+                  {isConnected ? (
+                    <CheckCircle className="h-5 w-5 text-green-500" />
+                  ) : (
+                    <Music className="h-5 w-5 text-green-500" />
+                  )}
+                  <span>{isConnected ? "Spotify Connected" : "Connect Your Music"}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground mb-4">
-                  Connect your Spotify account to sync playlists and import your favorite music for rating.
-                </p>
-                <Button 
-                  className="bg-green-500 hover:bg-green-600 text-white"
-                  data-testid="button-connect-spotify"
-                >
-                  Connect Spotify
-                </Button>
+                {isConnected ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-3">
+                      {profile?.images?.[0]?.url && (
+                        <img 
+                          src={profile.images[0].url} 
+                          alt={profile.display_name}
+                          className="w-10 h-10 rounded-full"
+                        />
+                      )}
+                      <div>
+                        <p className="font-medium">{profile?.display_name}</p>
+                        <p className="text-sm text-muted-foreground">{profile?.email}</p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Great! Your Spotify account is connected. You can now sync playlists and import your music for rating.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <p className="text-muted-foreground">
+                      Connect your Spotify account to sync playlists and import your favorite music for rating.
+                    </p>
+                    <Button 
+                      onClick={() => connect()}
+                      disabled={isConnecting}
+                      className="bg-green-500 hover:bg-green-600 text-white"
+                      data-testid="button-connect-spotify"
+                    >
+                      {isConnecting ? "Connecting..." : "Connect Spotify"}
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
