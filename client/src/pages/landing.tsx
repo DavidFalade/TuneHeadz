@@ -25,10 +25,10 @@ export default function Landing() {
             {/* Center Navigation */}
             <div className="hidden md:flex space-x-8">
               <Button variant="ghost" asChild data-testid="button-signin">
-                <a href="/api/login">Sign In</a>
+                <a href="/signin">Sign In</a>
               </Button>
               <Button asChild data-testid="button-create-account">
-                <a href="/api/login">Create Account</a>
+                <a href="/signin">Create Account</a>
               </Button>
               <a href="#discover" className="font-medium text-muted-foreground hover:text-accent transition-colors">
                 Discover
@@ -65,7 +65,7 @@ export default function Landing() {
             The social app for music lovers.
           </p>
           <Button size="lg" asChild data-testid="button-get-started">
-            <a href="/api/login" className="text-lg px-8 py-3">
+            <a href="/signin" className="text-lg px-8 py-3">
               Get Started
             </a>
           </Button>
@@ -163,7 +163,7 @@ export default function Landing() {
                 Join thousands of music enthusiasts and sync your favorite streaming playlists.
               </p>
               <Button size="lg" asChild data-testid="button-join-now">
-                <a href="/api/login">
+                <a href="/signin">
                   Join TuneHeadz Now
                 </a>
               </Button>

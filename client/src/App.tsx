@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { useAuth } from "@/hooks/useAuth";
 import Home from "@/pages/home";
 import Landing from "@/pages/landing";
+import SignIn from "@/pages/signin";
 import Discover from "@/pages/discover";
 import AlbumDetail from "@/pages/album-detail";
 import Profile from "@/pages/profile";
@@ -18,7 +19,10 @@ function Router() {
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/signin" component={SignIn} />
+        </>
       ) : (
         <>
           <Route path="/" component={Home} />
