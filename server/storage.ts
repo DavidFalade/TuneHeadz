@@ -251,6 +251,8 @@ export class MemStorage implements IStorage {
     const artist: Artist = {
       ...artistData,
       id: randomUUID(),
+      bio: artistData.bio || null,
+      imageUrl: artistData.imageUrl || null,
       createdAt: new Date(),
     };
     this.artists.set(artist.id, artist);
@@ -270,6 +272,9 @@ export class MemStorage implements IStorage {
     const album: Album = {
       ...albumData,
       id: randomUUID(),
+      imageUrl: albumData.imageUrl || null,
+      releaseDate: albumData.releaseDate || null,
+      genre: albumData.genre || null,
       createdAt: new Date(),
     };
     this.albums.set(album.id, album);
@@ -300,7 +305,7 @@ export class MemStorage implements IStorage {
   async getAllAlbumsWithArtists(): Promise<AlbumWithArtist[]> {
     const albumsWithArtists: AlbumWithArtist[] = [];
     
-    for (const album of this.albums.values()) {
+    for (const album of Array.from(this.albums.values())) {
       const artist = this.artists.get(album.artistId);
       if (artist) {
         const { average, count } = await this.getAlbumAverageRating(album.id);
@@ -340,6 +345,8 @@ export class MemStorage implements IStorage {
     const song: Song = {
       ...songData,
       id: randomUUID(),
+      duration: songData.duration || null,
+      trackNumber: songData.trackNumber || null,
       createdAt: new Date(),
     };
     this.songs.set(song.id, song);
@@ -359,6 +366,8 @@ export class MemStorage implements IStorage {
     const rating: Rating = {
       ...ratingData,
       id: randomUUID(),
+      albumId: ratingData.albumId || null,
+      songId: ratingData.songId || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -403,6 +412,9 @@ export class MemStorage implements IStorage {
     const review: Review = {
       ...reviewData,
       id: randomUUID(),
+      albumId: reviewData.albumId || null,
+      songId: reviewData.songId || null,
+      ratingId: reviewData.ratingId || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -524,7 +536,7 @@ export class MemStorage implements IStorage {
   async getCommentsByReview(reviewId: string): Promise<Comment[]> {
     return Array.from(this.comments.values())
       .filter(c => c.reviewId === reviewId)
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+      .sort((a, b) => (a.createdAt?.getTime() || 0) - (b.createdAt?.getTime() || 0));
   }
 
   // Like operations
@@ -532,6 +544,8 @@ export class MemStorage implements IStorage {
     const like: Like = {
       ...likeData,
       id: randomUUID(),
+      reviewId: likeData.reviewId || null,
+      commentId: likeData.commentId || null,
       createdAt: new Date(),
     };
     this.likes.set(like.id, like);
@@ -625,6 +639,8 @@ export class MemStorage implements IStorage {
     const capsule: Capsule = {
       ...capsuleData,
       id: randomUUID(),
+      description: capsuleData.description || null,
+      isPublic: capsuleData.isPublic ?? true,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -668,7 +684,7 @@ export class MemStorage implements IStorage {
       if (capsuleWithAlbums) capsulesWithAlbums.push(capsuleWithAlbums);
     }
 
-    return capsulesWithAlbums.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return capsulesWithAlbums.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
   }
 
   async getCurrentMonthlyCapsule(userId: string): Promise<CapsuleWithAlbums | undefined> {

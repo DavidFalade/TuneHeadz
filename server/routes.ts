@@ -95,7 +95,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const ratingData = insertRatingSchema.parse({ ...req.body, userId });
       
       // Check if user already rated this item
-      const existingRating = await storage.getRating(userId, ratingData.albumId, ratingData.songId);
+      const existingRating = await storage.getRating(userId, ratingData.albumId || undefined, ratingData.songId || undefined);
       
       let rating;
       if (existingRating) {
@@ -202,7 +202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const isAlreadyLiked = await storage.isLiked(userId, likeData.reviewId, likeData.commentId);
       
       if (isAlreadyLiked) {
-        await storage.deleteLike(userId, likeData.reviewId, likeData.commentId);
+        await storage.deleteLike(userId, likeData.reviewId || undefined, likeData.commentId || undefined);
         res.json({ liked: false });
       } else {
         await storage.createLike(likeData);

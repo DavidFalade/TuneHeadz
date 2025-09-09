@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CalendarDays, Music, Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
@@ -125,10 +126,10 @@ export default function Profile() {
                 <div className="flex items-center text-muted-foreground">
                   <CalendarDays className="h-4 w-4 mr-1" />
                   <span data-testid="text-joined-date">
-                    Joined {new Date(user.createdAt).toLocaleDateString('en-US', { 
+                    Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { 
                       month: 'long', 
                       year: 'numeric' 
-                    })}
+                    }) : 'Unknown'}
                   </span>
                 </div>
               </div>

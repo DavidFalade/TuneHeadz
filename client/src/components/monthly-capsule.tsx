@@ -82,7 +82,7 @@ export default function MonthlyCapsule({ capsule }: MonthlyCapsuleProps) {
   }
 
   // Fill empty slots to always show 6 slots
-  const displayAlbums = [...capsule.albums];
+  const displayAlbums: (AlbumWithArtist | null)[] = [...capsule.albums];
   while (displayAlbums.length < 6) {
     displayAlbums.push(null);
   }
