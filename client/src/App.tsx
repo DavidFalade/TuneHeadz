@@ -9,6 +9,8 @@ import Home from "@/pages/home";
 import Landing from "@/pages/landing";
 import SignIn from "@/pages/signin";
 import Discover from "@/pages/discover";
+import Lists from "@/pages/lists";
+import Journal from "@/pages/journal";
 import AlbumDetail from "@/pages/album-detail";
 import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
@@ -27,6 +29,8 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/discover" component={Discover} />
+          <Route path="/lists" component={Lists} />
+          <Route path="/journal" component={Journal} />
           <Route path="/album/:id" component={AlbumDetail} />
           <Route path="/profile/:id" component={Profile} />
         </>

@@ -63,10 +63,10 @@ export default function Navigation() {
             {!isAuthenticated ? (
               <>
                 <Button variant="ghost" asChild data-testid="button-nav-signin">
-                  <a href="/api/login">Sign In</a>
+                  <a href="/signin">Sign In</a>
                 </Button>
                 <Button asChild data-testid="button-nav-create-account">
-                  <a href="/api/login">Create Account</a>
+                  <a href="/signin">Create Account</a>
                 </Button>
               </>
             ) : null}
@@ -103,7 +103,17 @@ export default function Navigation() {
           {/* Right Side - Search and User Actions */}
           <div className="flex items-center space-x-4">
             {/* Search Icon */}
-            <Button variant="ghost" size="icon" data-testid="button-search">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              data-testid="button-search"
+              onClick={() => {
+                const query = prompt("Search for music...");
+                if (query) {
+                  window.location.href = `/discover?q=${encodeURIComponent(query)}`;
+                }
+              }}
+            >
               <Search className="h-5 w-5" />
             </Button>
 
