@@ -44,8 +44,8 @@ export default function Navigation() {
     <nav className="bg-card border-b border-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo and Main Navigation */}
-          <div className="flex items-center space-x-8">
+          {/* Logo */}
+          <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2" data-testid="link-home">
               <img 
                 src="/tuneheadz-logo.png"
@@ -56,66 +56,61 @@ export default function Navigation() {
                 }}
               />
             </Link>
-            
-            {isAuthenticated && (
-              <div className="hidden md:flex space-x-8">
-                <Link 
-                  href="/albums" 
-                  className={`font-medium transition-colors hover:text-accent ${
-                    isActiveRoute("/albums") ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                  data-testid="link-nav-albums"
-                >
-                  ALBUMS
-                </Link>
-                <Link 
-                  href="/lists" 
-                  className={`font-medium transition-colors hover:text-accent ${
-                    isActiveRoute("/lists") ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                  data-testid="link-nav-lists"
-                >
-                  LISTS
-                </Link>
-                <Link 
-                  href="/journal" 
-                  className={`font-medium transition-colors hover:text-accent ${
-                    isActiveRoute("/journal") ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                  data-testid="link-nav-journal"
-                >
-                  JOURNAL
-                </Link>
-              </div>
-            )}
           </div>
           
-          {/* Search and User Actions */}
+          {/* Center Navigation */}
+          <div className="hidden md:flex space-x-8">
+            {!isAuthenticated ? (
+              <>
+                <Button variant="ghost" asChild data-testid="button-nav-signin">
+                  <a href="/api/login">Sign In</a>
+                </Button>
+                <Button asChild data-testid="button-nav-create-account">
+                  <a href="/api/login">Create Account</a>
+                </Button>
+              </>
+            ) : null}
+            
+            <Link 
+              href="/discover" 
+              className={`font-medium transition-colors hover:text-accent ${
+                isActiveRoute("/discover") ? "text-foreground" : "text-muted-foreground"
+              }`}
+              data-testid="link-nav-discover"
+            >
+              Discover
+            </Link>
+            <Link 
+              href="/lists" 
+              className={`font-medium transition-colors hover:text-accent ${
+                isActiveRoute("/lists") ? "text-foreground" : "text-muted-foreground"
+              }`}
+              data-testid="link-nav-lists"
+            >
+              Lists
+            </Link>
+            <Link 
+              href="/journal" 
+              className={`font-medium transition-colors hover:text-accent ${
+                isActiveRoute("/journal") ? "text-foreground" : "text-muted-foreground"
+              }`}
+              data-testid="link-nav-journal"
+            >
+              Journal
+            </Link>
+          </div>
+          
+          {/* Right Side - Search and User Actions */}
           <div className="flex items-center space-x-4">
+            {/* Search Icon */}
+            <Button variant="ghost" size="icon" data-testid="button-search">
+              <Search className="h-5 w-5" />
+            </Button>
+
             {isAuthenticated && (
               <>
-                {/* Search */}
-                <div className="relative hidden sm:block">
-                  <form onSubmit={handleSearch}>
-                    <Input 
-                      type="search" 
-                      placeholder="Search music..." 
-                      className="w-64 pr-10"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      data-testid="input-nav-search"
-                    />
-                    <Search className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
-                  </form>
-                </div>
-
                 {/* Theme Toggle */}
                 <ThemeToggle />
-
-                {/* Notifications */}
-                <Button variant="ghost" size="icon" data-testid="button-notifications">
-                  <Bell className="h-5 w-5" />
-                </Button>
 
                 {/* User Menu */}
                 <DropdownMenu>
@@ -162,12 +157,6 @@ export default function Navigation() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </>
-            )}
-
-            {!isAuthenticated && (
-              <Button asChild data-testid="button-nav-login">
-                <a href="/api/login">Sign In</a>
-              </Button>
             )}
           </div>
         </div>

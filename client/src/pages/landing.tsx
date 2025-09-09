@@ -10,7 +10,8 @@ export default function Landing() {
       <header className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-2">
+            {/* Logo */}
+            <div className="flex items-center">
               <img 
                 src="/tuneheadz-logo.png"
                 alt="TuneHeadz" 
@@ -20,11 +21,32 @@ export default function Landing() {
                 }}
               />
             </div>
-            <div className="flex items-center space-x-3">
-              <ThemeToggle />
-              <Button asChild data-testid="button-login">
+            
+            {/* Center Navigation */}
+            <div className="hidden md:flex space-x-8">
+              <Button variant="ghost" asChild data-testid="button-signin">
                 <a href="/api/login">Sign In</a>
               </Button>
+              <Button asChild data-testid="button-create-account">
+                <a href="/api/login">Create Account</a>
+              </Button>
+              <a href="#discover" className="font-medium text-muted-foreground hover:text-accent transition-colors">
+                Discover
+              </a>
+              <a href="#lists" className="font-medium text-muted-foreground hover:text-accent transition-colors">
+                Lists
+              </a>
+              <a href="#journal" className="font-medium text-muted-foreground hover:text-accent transition-colors">
+                Journal
+              </a>
+            </div>
+            
+            {/* Right Side */}
+            <div className="flex items-center space-x-3">
+              <Button variant="ghost" size="icon" data-testid="button-search">
+                <Music className="h-5 w-5" />
+              </Button>
+              <ThemeToggle />
             </div>
           </div>
         </div>
