@@ -1,7 +1,7 @@
-# TuneRate Music Review Application
+# TuneHeadz Music Review Application
 
 ## Overview
-TuneRate is a full-stack music discovery and review platform where users can discover new music, rate albums, write reviews, and create monthly music capsules. The application features user authentication, social interactions, and personalized recommendations for music enthusiasts.
+TuneHeadz is a full-stack music discovery and review platform where users can discover new music, rate albums, write reviews, sync streaming playlists, and create monthly music capsules. The application features user authentication, social interactions, dark/light mode themes, and integrations with streaming services for music enthusiasts.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

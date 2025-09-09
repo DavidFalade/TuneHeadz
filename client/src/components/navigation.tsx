@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Music, Search, Bell, Home, Compass, User, LogOut } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -47,7 +48,7 @@ export default function Navigation() {
           <div className="flex items-center space-x-8">
             <Link href="/" className="flex items-center space-x-2" data-testid="link-home">
               <Music className="text-accent text-xl" />
-              <span className="text-xl font-bold text-primary">TuneRate</span>
+              <span className="text-xl font-bold text-primary">TuneHeadz</span>
             </Link>
             
             {isAuthenticated && (
@@ -98,6 +99,9 @@ export default function Navigation() {
                     <Search className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
                   </form>
                 </div>
+
+                {/* Theme Toggle */}
+                <ThemeToggle />
 
                 {/* Notifications */}
                 <Button variant="ghost" size="icon" data-testid="button-notifications">

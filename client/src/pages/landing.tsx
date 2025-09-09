@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Music, Star, Users, Calendar, TrendingUp, MessageCircle } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Landing() {
   return (
@@ -11,11 +12,14 @@ export default function Landing() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
               <Music className="text-accent text-xl" />
-              <span className="text-xl font-bold text-primary">TuneRate</span>
+              <span className="text-xl font-bold text-primary">TuneHeadz</span>
             </div>
-            <Button asChild data-testid="button-login">
-              <a href="/api/login">Sign In</a>
-            </Button>
+            <div className="flex items-center space-x-3">
+              <ThemeToggle />
+              <Button asChild data-testid="button-login">
+                <a href="/api/login">Sign In</a>
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -28,7 +32,7 @@ export default function Landing() {
           </h1>
           <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
             Join a community of music lovers to discover new artists, rate albums, 
-            share reviews, and create monthly music capsules with friends.
+            share reviews, sync your streaming playlists, and create monthly music capsules with friends.
           </p>
           <Button size="lg" asChild data-testid="button-get-started">
             <a href="/api/login" className="text-lg px-8 py-3">
@@ -126,11 +130,11 @@ export default function Landing() {
                 Ready to start your musical journey?
               </h2>
               <p className="text-muted-foreground mb-6">
-                Join thousands of music enthusiasts already sharing their passion.
+                Join thousands of music enthusiasts and sync your favorite streaming playlists.
               </p>
               <Button size="lg" asChild data-testid="button-join-now">
                 <a href="/api/login">
-                  Join TuneRate Now
+                  Join TuneHeadz Now
                 </a>
               </Button>
             </CardContent>
@@ -142,7 +146,7 @@ export default function Landing() {
       <footer className="bg-card border-t border-border mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center text-muted-foreground">
-            <p>&copy; 2024 TuneRate. Discover music together.</p>
+            <p>&copy; 2024 TuneHeadz. Discover music together.</p>
           </div>
         </div>
       </footer>
