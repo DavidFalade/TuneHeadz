@@ -1,0 +1,382 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Album routes
+  app.get('/api/albums', async (req, res) => {
+    try {
+      const albums = await storage.getAllAlbumsWithArtists();
+      res.json(albums);
+    } catch (error) {
+      console.error("Error fetching albums:", error);
+      res.status(500).json({ message: "Failed to fetch albums" });
+    }
+  });
+
+  app.get('/api/albums/:id', async (req, res) => {
+    try {
+      const album = await storage.getAlbumWithArtist(req.params.id);
+      if (!album) {
+        return res.status(404).json({ message: "Album not found" });
+      }
+      res.json(album);
+    } catch (error) {
+      console.error("Error fetching album:", error);
+      res.status(500).json({ message: "Failed to fetch album" });
+    }
+  });
+
+  app.get('/api/albums/:id/reviews', async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsByAlbum(req.params.id);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching album reviews:", error);
+      res.status(500).json({ message: "Failed to fetch album reviews" });
+    }
+  });
+
+  // Artist routes
+  app.get('/api/artists', async (req, res) => {
+    try {
+      const artists = await storage.getAllArtists();
+      res.json(artists);
+    } catch (error) {
+      console.error("Error fetching artists:", error);
+      res.status(500).json({ message: "Failed to fetch artists" });
+    }
+  });
+
+  app.get('/api/artists/:id', async (req, res) => {
+    try {
+      const artist = await storage.getArtist(req.params.id);
+      if (!artist) {
+        return res.status(404).json({ message: "Artist not found" });
+      }
+      res.json(artist);
+    } catch (error) {
+      console.error("Error fetching artist:", error);
+      res.status(500).json({ message: "Failed to fetch artist" });
+    }
+  });
+
+  app.get('/api/artists/:id/albums', async (req, res) => {
+    try {
+      const albums = await storage.getAlbumsByArtist(req.params.id);
+      res.json(albums);
+    } catch (error) {
+      console.error("Error fetching artist albums:", error);
+      res.status(500).json({ message: "Failed to fetch artist albums" });
+    }
+  });
+
+  // Rating routes
+  app.post('/api/ratings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const ratingData = insertRatingSchema.parse({ ...req.body, userId });
+      
+      // Check if user already rated this item
+      const existingRating = await storage.getRating(userId, ratingData.albumId, ratingData.songId);
+      
+      let rating;
+      if (existingRating) {
+        rating = await storage.updateRating(existingRating.id, ratingData.rating);
+      } else {
+        rating = await storage.createRating(ratingData);
+      }
+      
+      res.json(rating);
+    } catch (error) {
+      console.error("Error creating/updating rating:", error);
+      res.status(500).json({ message: "Failed to save rating" });
+    }
+  });
+
+  app.get('/api/ratings/album/:albumId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const rating = await storage.getRating(userId, req.params.albumId);
+      res.json(rating);
+    } catch (error) {
+      console.error("Error fetching rating:", error);
+      res.status(500).json({ message: "Failed to fetch rating" });
+    }
+  });
+
+  // Review routes
+  app.get('/api/reviews', async (req, res) => {
+    try {
+      const reviews = await storage.getAllReviewsWithDetails();
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  app.get('/api/reviews/following', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reviews = await storage.getFollowingReviews(userId);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching following reviews:", error);
+      res.status(500).json({ message: "Failed to fetch following reviews" });
+    }
+  });
+
+  app.post('/api/reviews', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reviewData = insertReviewSchema.parse({ ...req.body, userId });
+      const review = await storage.createReview(reviewData);
+      const reviewWithDetails = await storage.getReviewWithDetails(review.id);
+      res.json(reviewWithDetails);
+    } catch (error) {
+      console.error("Error creating review:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  app.get('/api/reviews/:id', async (req, res) => {
+    try {
+      const review = await storage.getReviewWithDetails(req.params.id);
+      if (!review) {
+        return res.status(404).json({ message: "Review not found" });
+      }
+      res.json(review);
+    } catch (error) {
+      console.error("Error fetching review:", error);
+      res.status(500).json({ message: "Failed to fetch review" });
+    }
+  });
+
+  app.get('/api/reviews/:id/comments', async (req, res) => {
+    try {
+      const comments = await storage.getCommentsByReview(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  // Comment routes
+  app.post('/api/comments', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const commentData = insertCommentSchema.parse({ ...req.body, userId });
+      const comment = await storage.createComment(commentData);
+      res.json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  // Like routes
+  app.post('/api/likes', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const likeData = insertLikeSchema.parse({ ...req.body, userId });
+      
+      const isAlreadyLiked = await storage.isLiked(userId, likeData.reviewId, likeData.commentId);
+      
+      if (isAlreadyLiked) {
+        await storage.deleteLike(userId, likeData.reviewId, likeData.commentId);
+        res.json({ liked: false });
+      } else {
+        await storage.createLike(likeData);
+        res.json({ liked: true });
+      }
+    } catch (error) {
+      console.error("Error toggling like:", error);
+      res.status(500).json({ message: "Failed to toggle like" });
+    }
+  });
+
+  app.get('/api/likes/review/:reviewId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isLiked = await storage.isLiked(userId, req.params.reviewId);
+      const count = await storage.getLikesCount(req.params.reviewId);
+      res.json({ isLiked, count });
+    } catch (error) {
+      console.error("Error fetching like status:", error);
+      res.status(500).json({ message: "Failed to fetch like status" });
+    }
+  });
+
+  // Follow routes
+  app.post('/api/follows', isAuthenticated, async (req: any, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const { followingId } = req.body;
+      
+      const isAlreadyFollowing = await storage.isFollowing(followerId, followingId);
+      
+      if (isAlreadyFollowing) {
+        await storage.deleteFollow(followerId, followingId);
+        res.json({ following: false });
+      } else {
+        await storage.createFollow({ followerId, followingId });
+        res.json({ following: true });
+      }
+    } catch (error) {
+      console.error("Error toggling follow:", error);
+      res.status(500).json({ message: "Failed to toggle follow" });
+    }
+  });
+
+  app.get('/api/users/:id/stats', async (req, res) => {
+    try {
+      const stats = await storage.getUserStats(req.params.id);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  app.get('/api/users/:id/reviews', async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsByUser(req.params.id);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching user reviews:", error);
+      res.status(500).json({ message: "Failed to fetch user reviews" });
+    }
+  });
+
+  // Capsule routes
+  app.get('/api/capsules/current', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const capsule = await storage.getCurrentMonthlyCapsule(userId);
+      res.json(capsule);
+    } catch (error) {
+      console.error("Error fetching current capsule:", error);
+      res.status(500).json({ message: "Failed to fetch current capsule" });
+    }
+  });
+
+  app.post('/api/capsules', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const capsuleData = insertCapsuleSchema.parse({ ...req.body, userId });
+      const capsule = await storage.createCapsule(capsuleData);
+      res.json(capsule);
+    } catch (error) {
+      console.error("Error creating capsule:", error);
+      res.status(500).json({ message: "Failed to create capsule" });
+    }
+  });
+
+  app.post('/api/capsules/:id/albums', isAuthenticated, async (req: any, res) => {
+    try {
+      const { albumId } = req.body;
+      const capsuleAlbumData = insertCapsuleAlbumSchema.parse({
+        capsuleId: req.params.id,
+        albumId,
+      });
+      const capsuleAlbum = await storage.addAlbumToCapsule(capsuleAlbumData);
+      res.json(capsuleAlbum);
+    } catch (error) {
+      console.error("Error adding album to capsule:", error);
+      res.status(500).json({ message: "Failed to add album to capsule" });
+    }
+  });
+
+  app.delete('/api/capsules/:capsuleId/albums/:albumId', isAuthenticated, async (req, res) => {
+    try {
+      await storage.removeAlbumFromCapsule(req.params.capsuleId, req.params.albumId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing album from capsule:", error);
+      res.status(500).json({ message: "Failed to remove album from capsule" });
+    }
+  });
+
+  app.get('/api/users/:id/capsules', async (req, res) => {
+    try {
+      const capsules = await storage.getUserCapsules(req.params.id);
+      res.json(capsules);
+    } catch (error) {
+      console.error("Error fetching user capsules:", error);
+      res.status(500).json({ message: "Failed to fetch user capsules" });
+    }
+  });
+
+  // Recommendation routes
+  app.get('/api/recommendations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recommendations = await storage.getRecommendedAlbums(userId);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error fetching recommendations:", error);
+      res.status(500).json({ message: "Failed to fetch recommendations" });
+    }
+  });
+
+  app.get('/api/popular', async (req, res) => {
+    try {
+      const popular = await storage.getPopularAlbums();
+      res.json(popular);
+    } catch (error) {
+      console.error("Error fetching popular albums:", error);
+      res.status(500).json({ message: "Failed to fetch popular albums" });
+    }
+  });
+
+  // Search routes
+  app.get('/api/search/albums', async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q || typeof q !== 'string') {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+      const albums = await storage.searchAlbums(q);
+      res.json(albums);
+    } catch (error) {
+      console.error("Error searching albums:", error);
+      res.status(500).json({ message: "Failed to search albums" });
+    }
+  });
+
+  app.get('/api/search/artists', async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q || typeof q !== 'string') {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+      const artists = await storage.searchArtists(q);
+      res.json(artists);
+    } catch (error) {
+      console.error("Error searching artists:", error);
+      res.status(500).json({ message: "Failed to search artists" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
