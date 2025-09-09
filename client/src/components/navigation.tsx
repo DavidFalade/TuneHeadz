@@ -47,35 +47,44 @@ export default function Navigation() {
           {/* Logo and Main Navigation */}
           <div className="flex items-center space-x-8">
             <Link href="/" className="flex items-center space-x-2" data-testid="link-home">
-              <Music className="text-accent text-xl" />
-              <span className="text-xl font-bold text-primary">TuneHeadz</span>
+              <img 
+                src="/tuneheadz-logo.png"
+                alt="TuneHeadz" 
+                className="h-8 w-auto"
+                onError={(e) => {
+                  e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="32"><text x="0" y="20" font-family="Arial" font-size="16" font-weight="bold" fill="%23000">TuneHeadz</text></svg>';
+                }}
+              />
             </Link>
             
             {isAuthenticated && (
-              <div className="hidden md:flex space-x-6">
+              <div className="hidden md:flex space-x-8">
                 <Link 
-                  href="/" 
+                  href="/albums" 
                   className={`font-medium transition-colors hover:text-accent ${
-                    isActiveRoute("/") ? "text-foreground" : "text-muted-foreground"
+                    isActiveRoute("/albums") ? "text-foreground" : "text-muted-foreground"
                   }`}
-                  data-testid="link-nav-home"
+                  data-testid="link-nav-albums"
                 >
-                  <div className="flex items-center space-x-1">
-                    <Home className="h-4 w-4" />
-                    <span>Home</span>
-                  </div>
+                  ALBUMS
                 </Link>
                 <Link 
-                  href="/discover" 
+                  href="/lists" 
                   className={`font-medium transition-colors hover:text-accent ${
-                    isActiveRoute("/discover") ? "text-foreground" : "text-muted-foreground"
+                    isActiveRoute("/lists") ? "text-foreground" : "text-muted-foreground"
                   }`}
-                  data-testid="link-nav-discover"
+                  data-testid="link-nav-lists"
                 >
-                  <div className="flex items-center space-x-1">
-                    <Compass className="h-4 w-4" />
-                    <span>Discover</span>
-                  </div>
+                  LISTS
+                </Link>
+                <Link 
+                  href="/journal" 
+                  className={`font-medium transition-colors hover:text-accent ${
+                    isActiveRoute("/journal") ? "text-foreground" : "text-muted-foreground"
+                  }`}
+                  data-testid="link-nav-journal"
+                >
+                  JOURNAL
                 </Link>
               </div>
             )}

@@ -2,6 +2,13 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { 
+  getSpotifyAuthUrl, 
+  exchangeSpotifyCode, 
+  getSpotifyUserProfile,
+  getSpotifyPlaylists,
+  spotifyAuthMiddleware 
+} from "./spotifyAuth";
 import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -375,6 +382,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error searching artists:", error);
       res.status(500).json({ message: "Failed to search artists" });
     }
+  });
+
+  // Spotify Integration Routes
+  app.get('/api/spotify/auth', spotifyAuthMiddleware, (req, res) => {
+    try {
+      const redirectUri = `${req.protocol}://${req.hostname}/api/spotify/callback`;
+      const authUrl = getSpotifyAuthUrl(redirectUri);
+      res.json({ authUrl });
+    } catch (error) {
+      console.error('Spotify auth error:', error);
+      res.status(500).json({ message: 'Failed to generate Spotify auth URL' });
+    }
+  });
+
+  app.get('/api/spotify/callback', spotifyAuthMiddleware, async (req, res) => {
+    try {
+      const { code, state } = req.query;
+      if (!code) {
+        return res.status(400).json({ message: 'Missing authorization code' });
+      }
+
+      const redirectUri = `${req.protocol}://${req.hostname}/api/spotify/callback`;
+      const tokenData = await exchangeSpotifyCode(code as string, redirectUri);
+      
+      // Get user profile
+      const profile = await getSpotifyUserProfile(tokenData.access_token);
+      
+      // Store tokens in session (in production, you'd want more secure storage)
+      (req.session as any).spotifyTokens = {
+        access_token: tokenData.access_token,
+        refresh_token: tokenData.refresh_token,
+        expires_at: Date.now() + (tokenData.expires_in * 1000),
+        profile: profile
+      };
+
+      res.redirect('/');
+    } catch (error) {
+      console.error('Spotify callback error:', error);
+      res.status(500).json({ message: 'Failed to complete Spotify authentication' });
+    }
+  });
+
+  app.get('/api/spotify/playlists', isAuthenticated, spotifyAuthMiddleware, async (req: any, res) => {
+    try {
+      const spotifyTokens = (req.session as any).spotifyTokens;
+      if (!spotifyTokens) {
+        return res.status(401).json({ message: 'Spotify not connected' });
+      }
+
+      const playlists = await getSpotifyPlaylists(spotifyTokens.access_token);
+      res.json(playlists);
+    } catch (error) {
+      console.error('Spotify playlists error:', error);
+      res.status(500).json({ message: 'Failed to fetch Spotify playlists' });
+    }
+  });
+
+  app.get('/api/spotify/status', isAuthenticated, (req: any, res) => {
+    const isConnected = !!(req.session as any).spotifyTokens;
+    res.json({ 
+      connected: isConnected,
+      profile: isConnected ? (req.session as any).spotifyTokens.profile : null
+    });
   });
 
   const httpServer = createServer(app);

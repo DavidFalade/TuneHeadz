@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { type ReviewWithDetails, type AlbumWithArtist, type UserStats, type CapsuleWithAlbums } from "@shared/schema";
 import Navigation from "@/components/navigation";
+import AlbumCarousel from "@/components/album-carousel";
 import MonthlyCapsule from "@/components/monthly-capsule";
 import ReviewCard from "@/components/review-card";
 import AlbumCard from "@/components/album-card";
@@ -14,7 +15,7 @@ import PopularSidebar from "@/components/popular-sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus } from "lucide-react";
+import { Plus, Music } from "lucide-react";
 
 export default function Home() {
   const { toast } = useToast();
@@ -177,6 +178,9 @@ export default function Home() {
               )}
             </section>
 
+            {/* Album Discovery - Figma Style */}
+            <AlbumCarousel title="Trending Albums" />
+            
             {/* Recommended Albums */}
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-6" data-testid="text-recommendations-title">
@@ -210,6 +214,27 @@ export default function Home() {
                 </Card>
               )}
             </section>
+
+            {/* Spotify Connection */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Music className="h-5 w-5 text-green-500" />
+                  <span>Connect Your Music</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-4">
+                  Connect your Spotify account to sync playlists and import your favorite music for rating.
+                </p>
+                <Button 
+                  className="bg-green-500 hover:bg-green-600 text-white"
+                  data-testid="button-connect-spotify"
+                >
+                  Connect Spotify
+                </Button>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Sidebar */}

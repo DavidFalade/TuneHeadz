@@ -11,8 +11,14 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <Music className="text-accent text-xl" />
-              <span className="text-xl font-bold text-primary">TuneHeadz</span>
+              <img 
+                src="/tuneheadz-logo.png"
+                alt="TuneHeadz" 
+                className="h-8 w-auto"
+                onError={(e) => {
+                  e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="32"><text x="0" y="20" font-family="Arial" font-size="16" font-weight="bold" fill="%23000">TuneHeadz</text></svg>';
+                }}
+              />
             </div>
             <div className="flex items-center space-x-3">
               <ThemeToggle />
