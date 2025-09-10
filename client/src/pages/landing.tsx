@@ -68,7 +68,7 @@ export default function Landing() {
           <p className="text-xl text-muted-foreground mb-4 max-w-3xl mx-auto">
             Discover new music. Save those you want to listen to, share and talk with your friends.
           </p>
-          <p className="text-lg text-accent mb-8 font-medium">
+          <p className="text-lg text-foreground mb-8 font-medium">
             The social app for music lovers.
           </p>
           <Button size="lg" asChild data-testid="button-get-started">
