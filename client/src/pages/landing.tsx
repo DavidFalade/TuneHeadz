@@ -24,12 +24,12 @@ export default function Landing() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem asChild>
-                    <a href="/signin" className="w-full text-sm font-medium text-muted-foreground hover:text-accent transition-colors" data-testid="button-signin">
+                    <a href="/signin" className="w-full text-sm font-medium text-muted-foreground hover:text-accent transition-colors dark:text-white" data-testid="button-signin">
                       Sign In
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <a href="/signin" className="w-full text-sm font-medium text-muted-foreground hover:text-accent transition-colors" data-testid="button-create-account">
+                    <a href="/signin" className="w-full text-sm font-medium text-muted-foreground hover:text-accent transition-colors dark:text-white" data-testid="button-create-account">
                       Create Account
                     </a>
                   </DropdownMenuItem>
