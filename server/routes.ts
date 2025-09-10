@@ -10,6 +10,7 @@ import {
   spotifyAuthMiddleware 
 } from "./spotifyAuth";
 import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema, profileSetupSchema } from "@shared/schema";
+import { getUncachableSpotifyClient } from "./spotify";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -478,6 +479,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       connected: isConnected,
       profile: isConnected ? (req.session as any).spotifyTokens.profile : null
     });
+  });
+
+  // Spotify albums route using the new integration
+  app.get('/api/spotify/albums', isAuthenticated, async (req: any, res) => {
+    try {
+      const spotify = await getUncachableSpotifyClient();
+      const newReleases = await spotify.browse.getNewReleases("US", 20);
+      res.json(newReleases.albums.items);
+    } catch (error) {
+      console.error('Spotify albums error:', error);
+      res.status(500).json({ message: 'Failed to fetch Spotify albums' });
+    }
   });
 
   const httpServer = createServer(app);

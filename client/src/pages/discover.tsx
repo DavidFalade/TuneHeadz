@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search } from "lucide-react";
+import { Search, Music } from "lucide-react";
 
 export default function Discover() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -27,6 +27,11 @@ export default function Discover() {
 
   const { data: popularAlbums, isLoading: popularLoading } = useQuery<AlbumWithArtist[]>({
     queryKey: ["/api/popular"],
+    retry: false,
+  });
+
+  const { data: spotifyAlbums, isLoading: spotifyLoading } = useQuery<any[]>({
+    queryKey: ["/api/spotify/albums"],
     retry: false,
   });
 
@@ -74,11 +79,12 @@ export default function Discover() {
         </Card>
 
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="all" data-testid="tab-all">
               {activeSearch ? "Search Results" : "All Albums"}
             </TabsTrigger>
             <TabsTrigger value="popular" data-testid="tab-popular">Popular</TabsTrigger>
+            <TabsTrigger value="spotify" data-testid="tab-spotify">Spotify</TabsTrigger>
           </TabsList>
           
           <TabsContent value="all" className="mt-6">
@@ -166,6 +172,58 @@ export default function Discover() {
                 <CardContent className="pt-6">
                   <div className="text-center py-8">
                     <p className="text-muted-foreground">No popular albums available yet.</p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+          
+          <TabsContent value="spotify" className="mt-6">
+            <div className="mb-6">
+              <h2 className="text-xl font-semibold text-foreground mb-2" data-testid="text-spotify-title">
+                Spotify New Releases
+              </h2>
+              <p className="text-muted-foreground">Latest albums from Spotify</p>
+            </div>
+
+            {spotifyLoading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div key={i} className="space-y-2">
+                    <Skeleton className="aspect-square rounded-lg" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </div>
+                ))}
+              </div>
+            ) : spotifyAlbums && spotifyAlbums.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                {spotifyAlbums.map((album: any, index: number) => (
+                  <Card key={index} className="hover-elevate cursor-pointer">
+                    <CardContent className="p-4">
+                      <div className="aspect-square mb-3 overflow-hidden rounded-lg">
+                        <img 
+                          src={album.images?.[0]?.url || "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"}
+                          alt={album.name}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform"
+                        />
+                      </div>
+                      <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2">
+                        {album.name}
+                      </h3>
+                      <p className="text-xs text-muted-foreground line-clamp-1">
+                        {album.artists?.map((artist: any) => artist.name).join(", ")}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center py-8">
+                    <Music className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No Spotify albums available. Please connect your Spotify account.</p>
                   </div>
                 </CardContent>
               </Card>
