@@ -495,7 +495,9 @@ export class MemStorage implements IStorage {
       if (details) reviewsWithDetails.push(details);
     }
     
-    return reviewsWithDetails.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return reviewsWithDetails.sort((a, b) => 
+      (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)
+    );
   }
 
   async getReviewsByAlbum(albumId: string): Promise<ReviewWithDetails[]> {
@@ -507,18 +509,22 @@ export class MemStorage implements IStorage {
       if (details) reviewsWithDetails.push(details);
     }
     
-    return reviewsWithDetails.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return reviewsWithDetails.sort((a, b) => 
+      (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)
+    );
   }
 
   async getAllReviewsWithDetails(): Promise<ReviewWithDetails[]> {
     const reviewsWithDetails: ReviewWithDetails[] = [];
     
-    for (const review of this.reviews.values()) {
+    for (const review of Array.from(this.reviews.values())) {
       const details = await this.getReviewWithDetails(review.id);
       if (details) reviewsWithDetails.push(details);
     }
     
-    return reviewsWithDetails.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return reviewsWithDetails.sort((a, b) => 
+      (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)
+    );
   }
 
   async getFollowingReviews(userId: string): Promise<ReviewWithDetails[]> {
@@ -536,7 +542,9 @@ export class MemStorage implements IStorage {
       if (details) reviewsWithDetails.push(details);
     }
     
-    return reviewsWithDetails.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return reviewsWithDetails.sort((a, b) => 
+      (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)
+    );
   }
 
   // Comment operations
