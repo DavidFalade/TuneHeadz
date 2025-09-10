@@ -387,7 +387,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Spotify Integration Routes
   app.get('/api/spotify/auth', spotifyAuthMiddleware, (req, res) => {
     try {
-      const redirectUri = `${req.protocol}://${req.hostname}/api/spotify/callback`;
+      // Use environment variable or construct redirect URI more reliably
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : `${req.protocol}://${req.get('host')}`;
+      const redirectUri = `${baseUrl}/api/spotify/callback`;
+      
+      console.log('Spotify redirect URI:', redirectUri); // Debug log
       const authUrl = getSpotifyAuthUrl(redirectUri);
       res.json({ authUrl });
     } catch (error) {
@@ -403,7 +409,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Missing authorization code' });
       }
 
-      const redirectUri = `${req.protocol}://${req.hostname}/api/spotify/callback`;
+      // Use same logic as auth endpoint for consistency
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : `${req.protocol}://${req.get('host')}`;
+      const redirectUri = `${baseUrl}/api/spotify/callback`;
       const tokenData = await exchangeSpotifyCode(code as string, redirectUri);
       
       // Get user profile

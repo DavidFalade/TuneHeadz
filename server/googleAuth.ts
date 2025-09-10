@@ -111,9 +111,10 @@ export async function setupGoogleAuth(app: Express) {
 // Middleware to verify JWT tokens
 export const googleAuthMiddleware: RequestHandler = async (req: any, res, next) => {
   try {
-    const token = req.cookies.auth_token;
+    const token = req.cookies?.auth_token;
 
     if (!token) {
+      console.log('No auth token found in cookies:', req.cookies); // Debug log
       return res.status(401).json({ message: "Unauthorized" });
     }
 
