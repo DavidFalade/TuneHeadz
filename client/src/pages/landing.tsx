@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Landing() {
@@ -9,21 +10,32 @@ export default function Landing() {
       {/* Header */}
       <header className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-16">
-            {/* Left Section - Logo */}
-            <div className="flex items-center flex-1">
-              <img 
-                src="/tuneheadz-logo.png"
-                alt="TuneHeadz" 
-                className="h-8 w-auto"
-                onError={(e) => {
-                  e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="32"><text x="0" y="20" font-family="Arial" font-size="16" font-weight="bold" fill="%23000">TuneHeadz</text></svg>';
-                }}
-              />
-            </div>
-            
-            {/* Center Section - Navigation */}
-            <div className="hidden md:flex items-center justify-center space-x-6 flex-1">
+          <div className="flex items-center justify-center h-16">
+            {/* Centered Navigation */}
+            <div className="flex items-center space-x-8">
+              {/* Sign In Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center space-x-1" data-testid="button-signin-dropdown">
+                    <span>Sign In</span>
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem asChild>
+                    <a href="/signin" className="w-full" data-testid="button-signin">
+                      Sign In
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href="/signin" className="w-full" data-testid="button-create-account">
+                      Create Account
+                    </a>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Navigation Links */}
               <a href="#discover" className="font-medium text-muted-foreground hover:text-accent transition-colors">
                 Discover
               </a>
@@ -33,20 +45,14 @@ export default function Landing() {
               <a href="#journal" className="font-medium text-muted-foreground hover:text-accent transition-colors">
                 Journal
               </a>
-            </div>
-            
-            {/* Right Section - Actions */}
-            <div className="flex items-center justify-end space-x-3 flex-1">
-              <Button variant="ghost" asChild data-testid="button-signin">
-                <a href="/signin">Sign In</a>
-              </Button>
-              <Button variant="ghost" asChild data-testid="button-create-account">
-                <a href="/signin">Create Account</a>
-              </Button>
-              <Button variant="ghost" size="icon" data-testid="button-search">
-                <Search className="h-5 w-5" />
-              </Button>
-              <ThemeToggle />
+
+              {/* Right side utilities */}
+              <div className="flex items-center space-x-2 ml-4">
+                <Button variant="ghost" size="icon" data-testid="button-search">
+                  <Search className="h-5 w-5" />
+                </Button>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </div>
