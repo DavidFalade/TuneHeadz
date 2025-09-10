@@ -155,7 +155,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
               <div className="flex items-center text-sm text-muted-foreground">
                 <Clock className="h-3 w-3 mr-1" />
                 <span data-testid={`text-review-time-${review.id}`}>
-                  {formatTimeAgo(new Date(review.createdAt))}
+                  {review.createdAt ? formatTimeAgo(new Date(review.createdAt)) : 'Unknown time'}
                 </span>
               </div>
             </div>
@@ -173,7 +173,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
                 disabled={likeMutation.isPending}
                 data-testid={`button-like-${review.id}`}
               >
-                <Heart className={`h-4 w-4 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                <Heart className={`h-4 w-4 ${isLiked ? 'fill-red-500 text-red-500 dark:fill-white dark:text-white' : ''}`} />
                 <span>{likesCount}</span>
               </Button>
               

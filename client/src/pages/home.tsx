@@ -228,9 +228,9 @@ export default function Home() {
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   {isConnected ? (
-                    <CheckCircle className="h-5 w-5 text-green-500" />
+                    <CheckCircle className="h-5 w-5 text-green-500 dark:text-white" />
                   ) : (
-                    <Music className="h-5 w-5 text-green-500" />
+                    <Music className="h-5 w-5 text-green-500 dark:text-white" />
                   )}
                   <span>{isConnected ? "Spotify Connected" : "Connect Your Music"}</span>
                 </CardTitle>
