@@ -17,19 +17,19 @@ export default function Landing() {
               {/* Sign In Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-1" data-testid="button-signin-dropdown">
+                  <Button variant="ghost" className="flex items-center space-x-1 text-sm font-medium" data-testid="button-signin-dropdown">
                     <span>Sign In</span>
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem asChild>
-                    <a href="/signin" className="w-full" data-testid="button-signin">
+                    <a href="/signin" className="w-full text-sm font-medium" data-testid="button-signin">
                       Sign In
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <a href="/signin" className="w-full" data-testid="button-create-account">
+                    <a href="/signin" className="w-full text-sm font-medium" data-testid="button-create-account">
                       Create Account
                     </a>
                   </DropdownMenuItem>
@@ -37,13 +37,13 @@ export default function Landing() {
               </DropdownMenu>
 
               {/* Navigation Links */}
-              <a href="#discover" className="font-medium text-muted-foreground hover:text-accent transition-colors">
+              <a href="#discover" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors">
                 Discover
               </a>
-              <a href="#lists" className="font-medium text-muted-foreground hover:text-accent transition-colors">
+              <a href="#lists" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors">
                 Lists
               </a>
-              <a href="#journal" className="font-medium text-muted-foreground hover:text-accent transition-colors">
+              <a href="#journal" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors">
                 Journal
               </a>
 
@@ -53,11 +53,11 @@ export default function Landing() {
                   <Input 
                     type="text" 
                     placeholder="Search music..." 
-                    className="w-48 h-9"
+                    className="w-48 h-9 text-sm"
                     data-testid="input-search"
                   />
                   <Button variant="ghost" size="icon" data-testid="button-search">
-                    <Search className="h-5 w-5" />
+                    <Search className="h-4 w-4" />
                   </Button>
                 </div>
                 <ThemeToggle />
