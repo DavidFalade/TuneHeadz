@@ -52,11 +52,23 @@ export default function Landing() {
                 <div className="flex items-center space-x-1">
                   <Input 
                     type="text" 
-                    placeholder="Search music..." 
+                    placeholder="Search music, artists, albums etc..." 
                     className="w-48 h-9 text-sm"
                     data-testid="input-search"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        window.location.href = '/discover';
+                      }
+                    }}
                   />
-                  <Button variant="ghost" size="icon" data-testid="button-search">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    data-testid="button-search"
+                    onClick={() => {
+                      window.location.href = '/discover';
+                    }}
+                  >
                     <Search className="h-4 w-4" />
                   </Button>
                 </div>
