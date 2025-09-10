@@ -9,7 +9,7 @@ import {
   getSpotifyPlaylists,
   spotifyAuthMiddleware 
 } from "./spotifyAuth";
-import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema } from "@shared/schema";
+import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema, profileSetupSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -24,6 +24,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Profile setup route
+  app.post('/api/auth/setup-profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const profileData = profileSetupSchema.parse(req.body);
+      
+      const updatedUser = await storage.updateUser(userId, {
+        username: profileData.username,
+        profileImageUrl: profileData.profileImageUrl,
+        profileSetupComplete: true,
+      });
+      
+      res.json(updatedUser);
+    } catch (error: any) {
+      console.error("Error setting up profile:", error);
+      if (error.code === '23505' && error.constraint?.includes('username')) {
+        res.status(400).json({ message: "Username is already taken" });
+      } else {
+        res.status(500).json({ message: "Failed to setup profile" });
+      }
     }
   });
 

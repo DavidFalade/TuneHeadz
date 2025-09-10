@@ -13,10 +13,11 @@ import Lists from "@/pages/lists";
 import Journal from "@/pages/journal";
 import AlbumDetail from "@/pages/album-detail";
 import Profile from "@/pages/profile";
+import ProfileSetup from "@/pages/profile-setup";
 import NotFound from "@/pages/not-found";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   return (
     <Switch>
@@ -25,6 +26,9 @@ function Router() {
           <Route path="/" component={Landing} />
           <Route path="/signin" component={SignIn} />
         </>
+      ) : user && !user.profileSetupComplete ? (
+        // User is authenticated but hasn't completed profile setup
+        <Route path="*" component={ProfileSetup} />
       ) : (
         <>
           <Route path="/" component={Home} />

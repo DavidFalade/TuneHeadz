@@ -43,6 +43,7 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<Pick<User, 'username' | 'profileImageUrl' | 'profileSetupComplete' | 'firstName' | 'lastName'>>): Promise<User>;
   
   // Artist operations
   createArtist(artist: InsertArtist): Promise<Artist>;
@@ -244,6 +245,22 @@ export class MemStorage implements IStorage {
     } as User;
     this.users.set(user.id, user);
     return user;
+  }
+
+  async updateUser(id: string, updates: Partial<Pick<User, 'username' | 'profileImageUrl' | 'profileSetupComplete' | 'firstName' | 'lastName'>>): Promise<User> {
+    const existingUser = this.users.get(id);
+    if (!existingUser) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    const updatedUser: User = {
+      ...existingUser,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   // Artist operations
