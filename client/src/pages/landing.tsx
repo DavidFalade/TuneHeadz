@@ -52,8 +52,7 @@ export default function Landing() {
                 <div className="flex items-center space-x-1">
                   <Input 
                     type="text" 
-                    placeholder="Search music, artists, albums etc..." 
-                    className="w-48 h-9 text-sm"
+                    className="w-48 h-9 text-sm rounded-full"
                     data-testid="input-search"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
