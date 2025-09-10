@@ -62,10 +62,10 @@ export default function Landing() {
       {/* Hero Section */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-4xl">
-          <h1 className="text-6xl font-bold text-foreground mb-6" data-testid="text-hero-title">
+          <h1 className="text-3xl font-bold text-foreground mb-6" data-testid="text-hero-title">
             Rate Albums And Songs.
           </h1>
-          <h2 className="text-6xl font-bold text-foreground mb-8">
+          <h2 className="text-3xl font-bold text-foreground mb-8">
             Save Those You Want To Listen To.<br />
             Share With Your Friends.
           </h2>
