@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search, ChevronDown } from "lucide-react";
+import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Landing() {
@@ -14,37 +13,21 @@ export default function Landing() {
           <div className="flex items-center justify-center h-16">
             {/* Centered Navigation */}
             <div className="flex items-center space-x-8">
-              {/* Sign In Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-1 text-sm font-medium" data-testid="button-signin-dropdown">
-                    <span>Sign In</span>
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem asChild>
-                    <a href="/signin" className="w-full text-sm font-medium text-foreground dark:text-white" data-testid="button-signin">
-                      Sign In
-                    </a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <a href="/signin" className="w-full text-sm font-medium text-foreground dark:text-white" data-testid="button-create-account">
-                      Create Account
-                    </a>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
               {/* Navigation Links */}
+              <a href="/signin" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors" data-testid="link-signin">
+                SIGN IN
+              </a>
+              <a href="/signin" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors" data-testid="link-create-account">
+                CREATE ACCOUNT
+              </a>
               <a href="#discover" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors">
-                Discover
+                DISCOVER
               </a>
               <a href="#lists" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors">
-                Lists
+                LISTS
               </a>
               <a href="#journal" className="text-sm font-medium text-muted-foreground hover:text-accent transition-colors">
-                Journal
+                JOURNAL
               </a>
 
               {/* Right side utilities */}
