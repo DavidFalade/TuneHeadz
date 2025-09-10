@@ -145,7 +145,7 @@ export const profileSetupSchema = z.object({
     .min(3, "Username must be at least 3 characters")
     .max(20, "Username must be less than 20 characters")
     .regex(/^[a-zA-Z0-9_-]+$/, "Username can only contain letters, numbers, underscores, and hyphens"),
-  profileImageUrl: z.string().url().optional(),
+  profileImageUrl: z.string().url().optional().or(z.literal("")),
 });
 
 export const insertArtistSchema = createInsertSchema(artists).omit({

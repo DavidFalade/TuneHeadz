@@ -46,7 +46,7 @@ export default function ProfileSetup() {
 
       return apiRequest("POST", "/api/auth/setup-profile", {
         username: data.username,
-        profileImageUrl,
+        profileImageUrl: profileImageUrl || undefined,
       });
     },
     onSuccess: () => {
