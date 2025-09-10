@@ -1,4 +1,4 @@
-import { Sun, Settings } from "lucide-react";
+import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { useEffect, useState } from "react";
@@ -47,9 +47,9 @@ export function ThemeToggle() {
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
     >
       {isDark ? (
-        <Settings className="h-4 w-4 text-white" />
+        <Sun className="h-4 w-4 text-white" />
       ) : (
-        <Sun className="h-4 w-4 text-muted-foreground" />
+        <Moon className="h-4 w-4 text-muted-foreground" />
       )}
     </Button>
   );
