@@ -64,10 +64,10 @@ export default function Navigation() {
               {!isAuthenticated ? (
                 <>
                   <Button variant="ghost" asChild data-testid="button-nav-signin">
-                    <a href="/signin">Sign In</a>
+                    <Link href="/signin">Sign In</Link>
                   </Button>
                   <Button asChild data-testid="button-nav-create-account">
-                    <a href="/signin">Create Account</a>
+                    <Link href="/signin">Get Started</Link>
                   </Button>
                 </>
               ) : (
@@ -179,10 +179,10 @@ export default function Navigation() {
             {!isAuthenticated ? (
               <div className="flex space-x-2">
                 <Button variant="ghost" asChild className="flex-1" data-testid="button-mobile-signin">
-                  <a href="/signin">Sign In</a>
+                  <Link href="/signin">Sign In</Link>
                 </Button>
                 <Button asChild className="flex-1" data-testid="button-mobile-create-account">
-                  <a href="/signin">Create Account</a>
+                  <Link href="/signin">Get Started</Link>
                 </Button>
               </div>
             ) : (
