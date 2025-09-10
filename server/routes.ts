@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupGoogleAuth, isGoogleAuthenticated } from "./googleAuth";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   getSpotifyAuthUrl, 
   exchangeSpotifyCode, 
@@ -13,12 +13,12 @@ import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLike
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
-  await setupGoogleAuth(app);
+  await setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isGoogleAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -96,9 +96,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rating routes
-  app.post('/api/ratings', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/ratings', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const ratingData = insertRatingSchema.parse({ ...req.body, userId });
       
       // Check if user already rated this item
@@ -118,9 +118,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/ratings/album/:albumId', isGoogleAuthenticated, async (req: any, res) => {
+  app.get('/api/ratings/album/:albumId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const rating = await storage.getRating(userId, req.params.albumId);
       res.json(rating);
     } catch (error) {
@@ -140,9 +140,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/reviews/following', isGoogleAuthenticated, async (req: any, res) => {
+  app.get('/api/reviews/following', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const reviews = await storage.getFollowingReviews(userId);
       res.json(reviews);
     } catch (error) {
@@ -151,9 +151,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/reviews', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/reviews', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const reviewData = insertReviewSchema.parse({ ...req.body, userId });
       const review = await storage.createReview(reviewData);
       const reviewWithDetails = await storage.getReviewWithDetails(review.id);
@@ -188,9 +188,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Comment routes
-  app.post('/api/comments', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/comments', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const commentData = insertCommentSchema.parse({ ...req.body, userId });
       const comment = await storage.createComment(commentData);
       res.json(comment);
@@ -201,9 +201,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Like routes
-  app.post('/api/likes', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/likes', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const likeData = insertLikeSchema.parse({ ...req.body, userId });
       
       const isAlreadyLiked = await storage.isLiked(userId, likeData.reviewId || undefined, likeData.commentId || undefined);
@@ -221,9 +221,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/likes/review/:reviewId', isGoogleAuthenticated, async (req: any, res) => {
+  app.get('/api/likes/review/:reviewId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const isLiked = await storage.isLiked(userId, req.params.reviewId);
       const count = await storage.getLikesCount(req.params.reviewId);
       res.json({ isLiked, count });
@@ -234,7 +234,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Follow routes
-  app.post('/api/follows', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/follows', isAuthenticated, async (req: any, res) => {
     try {
       const followerId = req.user.claims.sub;
       const { followingId } = req.body;
@@ -275,9 +275,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Capsule routes
-  app.get('/api/capsules/current', isGoogleAuthenticated, async (req: any, res) => {
+  app.get('/api/capsules/current', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const capsule = await storage.getCurrentMonthlyCapsule(userId);
       res.json(capsule);
     } catch (error) {
@@ -286,9 +286,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/capsules', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/capsules', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const capsuleData = insertCapsuleSchema.parse({ ...req.body, userId });
       const capsule = await storage.createCapsule(capsuleData);
       res.json(capsule);
@@ -298,7 +298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/capsules/:id/albums', isGoogleAuthenticated, async (req: any, res) => {
+  app.post('/api/capsules/:id/albums', isAuthenticated, async (req: any, res) => {
     try {
       const { albumId } = req.body;
       const capsuleAlbumData = insertCapsuleAlbumSchema.parse({
@@ -313,7 +313,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/capsules/:capsuleId/albums/:albumId', isGoogleAuthenticated, async (req, res) => {
+  app.delete('/api/capsules/:capsuleId/albums/:albumId', isAuthenticated, async (req, res) => {
     try {
       await storage.removeAlbumFromCapsule(req.params.capsuleId, req.params.albumId);
       res.json({ success: true });
@@ -334,9 +334,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Recommendation routes
-  app.get('/api/recommendations', isGoogleAuthenticated, async (req: any, res) => {
+  app.get('/api/recommendations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.claims.sub;
       const recommendations = await storage.getRecommendedAlbums(userId);
       res.json(recommendations);
     } catch (error) {
@@ -434,7 +434,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/spotify/playlists', isGoogleAuthenticated, spotifyAuthMiddleware, async (req: any, res) => {
+  app.get('/api/spotify/playlists', isAuthenticated, spotifyAuthMiddleware, async (req: any, res) => {
     try {
       const spotifyTokens = (req.session as any).spotifyTokens;
       if (!spotifyTokens) {
@@ -449,7 +449,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/spotify/status', isGoogleAuthenticated, (req: any, res) => {
+  app.get('/api/spotify/status', isAuthenticated, (req: any, res) => {
     const isConnected = !!(req.session as any).spotifyTokens;
     res.json({ 
       connected: isConnected,

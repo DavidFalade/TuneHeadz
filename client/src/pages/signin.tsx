@@ -7,16 +7,19 @@ import { Label } from "@/components/ui/label";
 import { Chrome, Mail, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { GoogleLoginButton } from "@/components/GoogleLoginButton";
 
 export default function SignIn() {
   const [email, setEmail] = useState("");
 
+  const handleGoogleSignIn = () => {
+    window.location.href = "/api/login";
+  };
+
   const handleEmailSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     if (email) {
-      // Email sign-in not implemented yet
-      alert('Email sign-in is coming soon! Please use Google sign-in for now.');
+      // For now, redirect to Replit auth with email context
+      window.location.href = "/api/login";
     }
   };
 
@@ -71,9 +74,15 @@ export default function SignIn() {
           
           <CardContent className="space-y-6">
             {/* Continue with Google */}
-            <div className="w-full">
-              <GoogleLoginButton />
-            </div>
+            <Button 
+              onClick={handleGoogleSignIn}
+              variant="outline" 
+              className="w-full h-12 text-base"
+              data-testid="button-google-signin"
+            >
+              <Chrome className="mr-3 h-5 w-5 text-red-500" />
+              Continue with Google
+            </Button>
 
             {/* Divider */}
             <div className="relative">
