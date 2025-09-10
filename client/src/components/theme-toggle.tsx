@@ -1,4 +1,4 @@
-import { Moon, Settings } from "lucide-react";
+import { Sun, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { useEffect, useState } from "react";
@@ -49,7 +49,7 @@ export function ThemeToggle() {
       {isDark ? (
         <Settings className="h-4 w-4 text-white" />
       ) : (
-        <Moon className="h-4 w-4 text-muted-foreground" />
+        <Sun className="h-4 w-4 text-muted-foreground" />
       )}
     </Button>
   );
