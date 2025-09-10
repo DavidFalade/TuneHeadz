@@ -44,7 +44,7 @@ export default function ProfileSetup() {
         profileImageUrl = imagePreview || "https://via.placeholder.com/150";
       }
 
-      return apiRequest("/api/auth/setup-profile", "POST", {
+      return apiRequest("POST", "/api/auth/setup-profile", {
         username: data.username,
         profileImageUrl,
       });
