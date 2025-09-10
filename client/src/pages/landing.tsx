@@ -60,23 +60,25 @@ export default function Landing() {
       </header>
 
       {/* Hero Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center">
+      <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-4xl">
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6" data-testid="text-hero-title">
-            Rate Albums and Songs
+            Rate Albums And Songs.
           </h1>
-          <p className="text-xl text-muted-foreground mb-4 max-w-3xl mx-auto">
-            Discover new music. Save those you want to listen to, share and talk with your friends.
-          </p>
-          <p className="text-lg text-foreground mb-8 font-medium">
-            The social app for music lovers.
-          </p>
-          <Button size="lg" asChild data-testid="button-get-started">
+          <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-8">
+            Save Those You Want To Listen To.<br />
+            Share With Your Friends.
+          </h2>
+          <Button size="lg" asChild data-testid="button-get-started" className="mb-6">
             <a href="/signin" className="text-lg px-8 py-3">
               Get Started
             </a>
           </Button>
+          <p className="text-lg text-foreground font-medium">
+            The social app for music lovers
+          </p>
         </div>
+      </div>
 
         {/* Features Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-20">
