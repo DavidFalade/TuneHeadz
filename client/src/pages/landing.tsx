@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -48,9 +49,17 @@ export default function Landing() {
 
               {/* Right side utilities */}
               <div className="flex items-center space-x-2 ml-4">
-                <Button variant="ghost" size="icon" data-testid="button-search">
-                  <Search className="h-5 w-5" />
-                </Button>
+                <div className="flex items-center space-x-1">
+                  <Input 
+                    type="text" 
+                    placeholder="Search music..." 
+                    className="w-48 h-9"
+                    data-testid="input-search"
+                  />
+                  <Button variant="ghost" size="icon" data-testid="button-search">
+                    <Search className="h-5 w-5" />
+                  </Button>
+                </div>
                 <ThemeToggle />
               </div>
             </div>
