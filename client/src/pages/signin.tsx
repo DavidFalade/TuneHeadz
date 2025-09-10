@@ -80,7 +80,7 @@ export default function SignIn() {
               className="w-full h-12 text-base"
               data-testid="button-google-signin"
             >
-              <Chrome className="mr-3 h-5 w-5 text-red-500" />
+              <Chrome className="mr-3 h-5 w-5 text-red-500 dark:text-white" />
               Continue with Google
             </Button>
 

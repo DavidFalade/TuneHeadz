@@ -40,7 +40,7 @@ export function ThemeToggle() {
 
   return (
     <div className="flex items-center space-x-2" data-testid="theme-toggle">
-      <Sun className={`h-4 w-4 transition-colors ${isDark ? 'text-muted-foreground' : 'text-yellow-500'}`} />
+      <Sun className={`h-4 w-4 transition-colors ${isDark ? 'text-white' : 'text-yellow-500'}`} />
       <button
         onClick={handleToggle}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary border-2 ${
@@ -55,7 +55,7 @@ export function ThemeToggle() {
           }`}
         />
       </button>
-      <Moon className={`h-4 w-4 transition-colors ${isDark ? 'text-blue-300' : 'text-muted-foreground'}`} />
+      <Moon className={`h-4 w-4 transition-colors ${isDark ? 'text-white' : 'text-muted-foreground'}`} />
     </div>
   );
 }
