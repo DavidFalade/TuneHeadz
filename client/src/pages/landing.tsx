@@ -49,10 +49,11 @@ export default function Landing() {
 
               {/* Right side utilities */}
               <div className="flex items-center space-x-2 ml-4">
-                <div className="flex items-center space-x-1">
+                <ThemeToggle />
+                <div className="relative">
                   <Input 
                     type="text" 
-                    className="w-48 h-9 text-sm rounded-full"
+                    className="w-48 h-9 text-sm rounded-full pr-10"
                     data-testid="input-search"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -63,6 +64,7 @@ export default function Landing() {
                   <Button 
                     variant="ghost" 
                     size="icon" 
+                    className="absolute right-1 top-0 h-9 w-9"
                     data-testid="button-search"
                     onClick={() => {
                       window.location.href = '/discover';
@@ -71,7 +73,6 @@ export default function Landing() {
                     <Search className="h-4 w-4" />
                   </Button>
                 </div>
-                <ThemeToggle />
               </div>
             </div>
           </div>
