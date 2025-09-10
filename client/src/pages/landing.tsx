@@ -37,7 +37,7 @@ export default function Landing() {
                   <Input 
                     type="text"
                     placeholder=""
-                    className="w-48 h-9 text-sm rounded-full border pr-9 pl-4 focus:ring-2 focus:ring-accent focus:border-accent"
+                    className="w-48 h-9 text-sm rounded-full border dark:border-gray-400 pr-9 pl-4 focus:ring-2 focus:ring-accent focus:border-accent"
                     data-testid="input-search"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
