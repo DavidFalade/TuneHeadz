@@ -27,7 +27,7 @@ export default function Landing() {
               <Button variant="ghost" asChild data-testid="button-signin">
                 <a href="/signin">Sign In</a>
               </Button>
-              <Button asChild data-testid="button-create-account">
+              <Button variant="ghost" asChild data-testid="button-create-account">
                 <a href="/signin">Create Account</a>
               </Button>
               <a href="#discover" className="font-medium text-muted-foreground hover:text-accent transition-colors">
