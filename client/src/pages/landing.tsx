@@ -65,7 +65,7 @@ export default function Landing() {
           <h1 className="text-3xl font-bold text-foreground mb-6" data-testid="text-hero-title">
             Rate Albums And Songs.
           </h1>
-          <h2 className="text-3xl font-bold text-foreground mb-8">
+          <h2 className="text-3xl font-bold text-foreground mb-6">
             Save Those You Want To Listen To.<br />
             Share With Your Friends.
           </h2>
