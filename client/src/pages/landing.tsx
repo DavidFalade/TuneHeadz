@@ -9,9 +9,9 @@ export default function Landing() {
       {/* Header */}
       <header className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <div className="flex items-center">
+          <div className="flex items-center h-16">
+            {/* Left Section - Logo */}
+            <div className="flex items-center flex-1">
               <img 
                 src="/tuneheadz-logo.png"
                 alt="TuneHeadz" 
@@ -22,14 +22,8 @@ export default function Landing() {
               />
             </div>
             
-            {/* Center Navigation */}
-            <div className="hidden md:flex space-x-8">
-              <Button variant="ghost" asChild data-testid="button-signin">
-                <a href="/signin">Sign In</a>
-              </Button>
-              <Button variant="ghost" asChild data-testid="button-create-account">
-                <a href="/signin">Create Account</a>
-              </Button>
+            {/* Center Section - Navigation */}
+            <div className="hidden md:flex items-center justify-center space-x-6 flex-1">
               <a href="#discover" className="font-medium text-muted-foreground hover:text-accent transition-colors">
                 Discover
               </a>
@@ -41,8 +35,14 @@ export default function Landing() {
               </a>
             </div>
             
-            {/* Right Side */}
-            <div className="flex items-center space-x-3">
+            {/* Right Section - Actions */}
+            <div className="flex items-center justify-end space-x-3 flex-1">
+              <Button variant="ghost" asChild data-testid="button-signin">
+                <a href="/signin">Sign In</a>
+              </Button>
+              <Button variant="ghost" asChild data-testid="button-create-account">
+                <a href="/signin">Create Account</a>
+              </Button>
               <Button variant="ghost" size="icon" data-testid="button-search">
                 <Search className="h-5 w-5" />
               </Button>
