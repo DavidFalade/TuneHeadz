@@ -206,7 +206,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const likeData = insertLikeSchema.parse({ ...req.body, userId });
       
-      const isAlreadyLiked = await storage.isLiked(userId, likeData.reviewId, likeData.commentId);
+      const isAlreadyLiked = await storage.isLiked(userId, likeData.reviewId || undefined, likeData.commentId || undefined);
       
       if (isAlreadyLiked) {
         await storage.deleteLike(userId, likeData.reviewId || undefined, likeData.commentId || undefined);

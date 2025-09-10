@@ -57,7 +57,15 @@ export default function Lists() {
             <p className="text-muted-foreground">Create and manage your music collections</p>
           </div>
           
-          <Button data-testid="button-create-list">
+          <Button 
+            data-testid="button-create-list"
+            onClick={() => {
+              toast({
+                title: "Coming Soon",
+                description: "List creation is currently in development. This feature will be available soon!",
+              });
+            }}
+          >
             <Plus className="h-4 w-4 mr-2" />
             Create New List
           </Button>

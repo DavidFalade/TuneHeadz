@@ -111,7 +111,13 @@ export default function Home() {
                   <CardTitle data-testid="text-capsule-title">
                     {currentMonth} {currentYear} Music Capsule
                   </CardTitle>
-                  <Button data-testid="button-add-capsule">
+                  <Button 
+                    data-testid="button-add-capsule"
+                    onClick={() => {
+                      // For now, show a coming soon message
+                      alert('Monthly Capsule feature coming soon! You\'ll be able to add albums to your monthly collections here.');
+                    }}
+                  >
                     <Plus className="mr-2 h-4 w-4" />
                     Add to Capsule
                   </Button>
@@ -299,7 +305,15 @@ export default function Home() {
 
       {/* Floating Action Button */}
       <div className="fixed bottom-6 right-6">
-        <Button size="icon" className="w-14 h-14 rounded-full shadow-lg" data-testid="button-quick-add">
+        <Button 
+          size="icon" 
+          className="w-14 h-14 rounded-full shadow-lg" 
+          data-testid="button-quick-add"
+          onClick={() => {
+            // Quick action menu - for now navigate to discover page
+            window.location.href = '/discover';
+          }}
+        >
           <Plus className="h-6 w-6" />
         </Button>
       </div>

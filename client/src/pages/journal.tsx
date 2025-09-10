@@ -57,7 +57,15 @@ export default function Journal() {
             <p className="text-muted-foreground">Document your musical journey and discoveries</p>
           </div>
           
-          <Button data-testid="button-create-entry">
+          <Button 
+            data-testid="button-create-entry"
+            onClick={() => {
+              toast({
+                title: "Coming Soon", 
+                description: "Journal entries are currently in development. This feature will be available soon!",
+              });
+            }}
+          >
             <Plus className="h-4 w-4 mr-2" />
             New Entry
           </Button>
