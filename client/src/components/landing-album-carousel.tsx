@@ -84,12 +84,7 @@ export function LandingAlbumCarousel() {
                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                                   />
                                 ) : (
-                                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                                    <div className="text-center text-muted-foreground">
-                                      <div className="text-xl font-bold">{album.title[0]}</div>
-                                      <div className="text-xs">{album.artist.name[0]}</div>
-                                    </div>
-                                  </div>
+                                  <div className="w-full h-full bg-muted/20" />
                                 )}
                                 
                                 {/* Overlay with album info on hover */}
