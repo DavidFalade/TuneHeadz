@@ -70,7 +70,7 @@ export default function Landing() {
             Share With Your Friends.
           </h2>
           <Button size="lg" asChild data-testid="button-get-started" className="mb-6">
-            <a href="/signin" className="text-lg px-8 py-3 text-primary dark:text-primary-foreground">
+            <a href="/signin" className="text-lg px-8 py-3 text-primary-foreground">
               Get Started
             </a>
           </Button>
