@@ -12,6 +12,7 @@ import {
 import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema, profileSetupSchema } from "@shared/schema";
 import { 
   getUncachableSpotifyClient, 
+  getAppSpotifyClient,
   getPopularAlbums, 
   getNewReleases, 
   searchSpotifyAlbums, 

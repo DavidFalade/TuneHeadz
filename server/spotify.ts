@@ -1,13 +1,10 @@
 import { SpotifyApi } from "@spotify/web-api-ts-sdk";
 
-let connectionSettings: any;
+// No global caching to avoid authentication issues
 
 async function getAccessToken() {
-  if (connectionSettings && connectionSettings.settings.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
-    return connectionSettings.settings.access_token;
-  }
-  
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME
+  // Always fetch fresh tokens from Replit Connectors to avoid cache issues
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY 
     ? 'repl ' + process.env.REPL_IDENTITY 
     : process.env.WEB_REPL_RENEWAL 
@@ -18,7 +15,7 @@ async function getAccessToken() {
     throw new Error('X_REPLIT_TOKEN not found for repl/depl');
   }
 
-  connectionSettings = await fetch(
+  const connectionSettings = await fetch(
     'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=spotify',
     {
       headers: {
@@ -27,15 +24,18 @@ async function getAccessToken() {
       }
     }
   ).then(res => res.json()).then(data => data.items?.[0]);
-   const refreshToken =
-    connectionSettings?.settings?.oauth?.credentials?.refresh_token;
-  const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
-const clientId = connectionSettings?.settings?.oauth?.credentials?.client_id;
-  const expiresIn = connectionSettings.settings?.oauth?.credentials?.expires_in;
-  if (!connectionSettings || (!accessToken || !clientId || !refreshToken)) {
+
+  const refreshToken = connectionSettings?.settings?.oauth?.credentials?.refresh_token;
+  const accessToken = connectionSettings?.settings?.oauth?.credentials?.access_token;
+  const clientId = connectionSettings?.settings?.oauth?.credentials?.client_id;
+  const expiresIn = connectionSettings?.settings?.oauth?.credentials?.expires_in;
+
+  if (!connectionSettings || !accessToken || !clientId || !refreshToken) {
     throw new Error('Spotify not connected');
   }
-  return {accessToken, clientId, refreshToken, expiresIn};
+
+  // Always return consistent object shape
+  return { accessToken, clientId, refreshToken, expiresIn };
 }
 
 // WARNING: Never cache this client.
@@ -54,10 +54,65 @@ export async function getUncachableSpotifyClient() {
   return spotify;
 }
 
+// Get Spotify client for catalog data using Client Credentials (no user restrictions)
+export async function getAppSpotifyClient() {
+  try {
+    // Get client credentials from Replit Connectors
+    const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+    const xReplitToken = process.env.REPL_IDENTITY 
+      ? 'repl ' + process.env.REPL_IDENTITY 
+      : process.env.WEB_REPL_RENEWAL 
+      ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+      : null;
+
+    if (!xReplitToken) {
+      throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+    }
+
+    const connectionSettings = await fetch(
+      'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=spotify',
+      {
+        headers: {
+          'Accept': 'application/json',
+          'X_REPLIT_TOKEN': xReplitToken
+        }
+      }
+    ).then(res => res.json()).then(data => data.items?.[0]);
+
+    const clientId = connectionSettings?.settings?.oauth?.credentials?.client_id;
+    const clientSecret = connectionSettings?.settings?.client_secret || 
+                        connectionSettings?.settings?.oauth?.credentials?.client_secret;
+
+    if (!clientId || !clientSecret) {
+      console.log('Missing Spotify client credentials for catalog access');
+      // If client secret not available, fall back to user token method
+      const { accessToken, refreshToken, expiresIn } = await getAccessToken();
+      
+      const spotify = SpotifyApi.withAccessToken(clientId, {
+        access_token: accessToken,
+        token_type: "Bearer",
+        expires_in: expiresIn || 3600,
+        refresh_token: refreshToken,
+      });
+      
+      return spotify;
+    }
+
+    // Use Client Credentials flow for catalog data (removes user restrictions)
+    console.log('Using Client Credentials flow for Spotify catalog access');
+    const spotify = SpotifyApi.withClientCredentials(clientId, clientSecret);
+    return spotify;
+    
+  } catch (error) {
+    console.log('Error creating Spotify client:', error.message);
+    throw error;
+  }
+}
+
 // Spotify catalog service functions
 export async function getPopularAlbums(limit = 20) {
   try {
-    const spotify = await getUncachableSpotifyClient();
+    const spotify = await getAppSpotifyClient();
     
     // Get featured playlists to find popular albums
     const featuredPlaylists = await spotify.browse.getFeaturedPlaylists("US", limit);
@@ -104,7 +159,7 @@ export async function getPopularAlbums(limit = 20) {
 
 export async function getNewReleases(limit = 20) {
   try {
-    const spotify = await getUncachableSpotifyClient();
+    const spotify = await getAppSpotifyClient();
     const newReleases = await spotify.browse.getNewReleases("US", limit);
     
     return newReleases.albums.items.map(album => ({
@@ -126,7 +181,7 @@ export async function getNewReleases(limit = 20) {
 
 export async function searchSpotifyAlbums(query: string, limit = 20) {
   try {
-    const spotify = await getUncachableSpotifyClient();
+    const spotify = await getAppSpotifyClient();
     const searchResults = await spotify.search(query, ['album'], 'US', limit);
     
     return searchResults.albums.items.map(album => ({
@@ -148,7 +203,7 @@ export async function searchSpotifyAlbums(query: string, limit = 20) {
 
 export async function getSpotifyAlbumDetails(albumId: string) {
   try {
-    const spotify = await getUncachableSpotifyClient();
+    const spotify = await getAppSpotifyClient();
     const album = await spotify.albums.get(albumId);
     
     return {
