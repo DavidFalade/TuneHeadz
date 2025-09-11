@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Music, Star, Users, Calendar, TrendingUp, MessageCircle, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LandingAlbumCarousel } from "@/components/landing-album-carousel";
 
 export default function Landing() {
   return (
@@ -58,6 +59,9 @@ export default function Landing() {
           </div>
         </div>
       </header>
+
+      {/* Album Carousel */}
+      <LandingAlbumCarousel />
 
       {/* Hero Section */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">

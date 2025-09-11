@@ -25,6 +25,8 @@ function Router() {
         <>
           <Route path="/" component={Landing} />
           <Route path="/signin" component={SignIn} />
+          <Route path="/album/:id" component={AlbumDetail} />
+          <Route path="/discover" component={Discover} />
         </>
       ) : user && !user.profileSetupComplete ? (
         // User is authenticated but hasn't completed profile setup
