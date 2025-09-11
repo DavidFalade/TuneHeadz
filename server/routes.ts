@@ -10,7 +10,13 @@ import {
   spotifyAuthMiddleware 
 } from "./spotifyAuth";
 import { insertRatingSchema, insertReviewSchema, insertCommentSchema, insertLikeSchema, insertFollowSchema, insertCapsuleSchema, insertCapsuleAlbumSchema, profileSetupSchema } from "@shared/schema";
-import { getUncachableSpotifyClient } from "./spotify";
+import { 
+  getUncachableSpotifyClient, 
+  getPopularAlbums, 
+  getNewReleases, 
+  searchSpotifyAlbums, 
+  getSpotifyAlbumDetails 
+} from "./spotify";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -54,7 +60,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Album routes
   app.get('/api/albums', async (req, res) => {
     try {
-      const albums = await storage.getAllAlbumsWithArtists();
+      // Fetch popular albums from Spotify for all users (authenticated and unauthenticated)
+      const albums = await getPopularAlbums(20);
       res.json(albums);
     } catch (error) {
       console.error("Error fetching albums:", error);
@@ -64,6 +71,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/albums/:id', async (req, res) => {
     try {
+      // First try to get album details from Spotify
+      const spotifyAlbum = await getSpotifyAlbumDetails(req.params.id);
+      if (spotifyAlbum) {
+        return res.json(spotifyAlbum);
+      }
+      
+      // Fallback to local database if it's not a Spotify ID
       const album = await storage.getAlbumWithArtist(req.params.id);
       if (!album) {
         return res.status(404).json({ message: "Album not found" });
@@ -371,11 +385,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/popular', async (req, res) => {
     try {
-      const popular = await storage.getPopularAlbums();
+      // Fetch popular albums from Spotify
+      const popular = await getPopularAlbums(20);
       res.json(popular);
     } catch (error) {
       console.error("Error fetching popular albums:", error);
       res.status(500).json({ message: "Failed to fetch popular albums" });
+    }
+  });
+
+  // New Spotify-specific endpoints
+  app.get('/api/spotify/new-releases', async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const newReleases = await getNewReleases(limit);
+      res.json(newReleases);
+    } catch (error) {
+      console.error("Error fetching new releases:", error);
+      res.status(500).json({ message: "Failed to fetch new releases" });
+    }
+  });
+
+  app.get('/api/spotify/search', async (req, res) => {
+    try {
+      const { q, limit } = req.query;
+      if (!q || typeof q !== 'string') {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+      const searchLimit = parseInt(limit as string) || 20;
+      const results = await searchSpotifyAlbums(q, searchLimit);
+      res.json(results);
+    } catch (error) {
+      console.error("Error searching Spotify:", error);
+      res.status(500).json({ message: "Failed to search Spotify" });
     }
   });
 
@@ -386,8 +428,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!q || typeof q !== 'string') {
         return res.status(400).json({ message: "Query parameter 'q' is required" });
       }
-      const albums = await storage.searchAlbums(q);
-      res.json(albums);
+      
+      // Search both Spotify and local database
+      const [spotifyResults, localResults] = await Promise.all([
+        searchSpotifyAlbums(q, 20),
+        storage.searchAlbums(q)
+      ]);
+      
+      // Combine results, prioritizing Spotify
+      const combined = [...spotifyResults, ...localResults];
+      res.json(combined);
     } catch (error) {
       console.error("Error searching albums:", error);
       res.status(500).json({ message: "Failed to search albums" });

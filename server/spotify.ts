@@ -53,3 +53,123 @@ export async function getUncachableSpotifyClient() {
 
   return spotify;
 }
+
+// Spotify catalog service functions
+export async function getPopularAlbums(limit = 20) {
+  try {
+    const spotify = await getUncachableSpotifyClient();
+    
+    // Get featured playlists to find popular albums
+    const featuredPlaylists = await spotify.browse.getFeaturedPlaylists("US", limit);
+    const albums = new Map();
+    
+    // Extract albums from featured playlists
+    for (const playlist of featuredPlaylists.playlists.items.slice(0, 5)) {
+      try {
+        const tracks = await spotify.playlists.getPlaylistItems(playlist.id, "US", undefined, 50);
+        
+        for (const item of tracks.items) {
+          if (item.track && 'album' in item.track) {
+            const album = item.track.album;
+            if (album && !albums.has(album.id)) {
+              albums.set(album.id, {
+                id: album.id,
+                title: album.name,
+                imageUrl: album.images?.[0]?.url || null,
+                releaseDate: album.release_date,
+                artist: {
+                  id: album.artists[0]?.id || '',
+                  name: album.artists[0]?.name || 'Unknown Artist'
+                },
+                spotifyUrl: album.external_urls?.spotify
+              });
+              
+              if (albums.size >= limit) break;
+            }
+          }
+        }
+        if (albums.size >= limit) break;
+      } catch (playlistError) {
+        console.warn('Error fetching playlist tracks:', playlistError);
+        continue;
+      }
+    }
+    
+    return Array.from(albums.values()).slice(0, limit);
+  } catch (error) {
+    console.error('Error fetching popular albums:', error);
+    return [];
+  }
+}
+
+export async function getNewReleases(limit = 20) {
+  try {
+    const spotify = await getUncachableSpotifyClient();
+    const newReleases = await spotify.browse.getNewReleases("US", limit);
+    
+    return newReleases.albums.items.map(album => ({
+      id: album.id,
+      title: album.name,
+      imageUrl: album.images?.[0]?.url || null,
+      releaseDate: album.release_date,
+      artist: {
+        id: album.artists[0]?.id || '',
+        name: album.artists[0]?.name || 'Unknown Artist'
+      },
+      spotifyUrl: album.external_urls?.spotify
+    }));
+  } catch (error) {
+    console.error('Error fetching new releases:', error);
+    return [];
+  }
+}
+
+export async function searchSpotifyAlbums(query: string, limit = 20) {
+  try {
+    const spotify = await getUncachableSpotifyClient();
+    const searchResults = await spotify.search(query, ['album'], 'US', limit);
+    
+    return searchResults.albums.items.map(album => ({
+      id: album.id,
+      title: album.name,
+      imageUrl: album.images?.[0]?.url || null,
+      releaseDate: album.release_date,
+      artist: {
+        id: album.artists[0]?.id || '',
+        name: album.artists[0]?.name || 'Unknown Artist'
+      },
+      spotifyUrl: album.external_urls?.spotify
+    }));
+  } catch (error) {
+    console.error('Error searching Spotify albums:', error);
+    return [];
+  }
+}
+
+export async function getSpotifyAlbumDetails(albumId: string) {
+  try {
+    const spotify = await getUncachableSpotifyClient();
+    const album = await spotify.albums.get(albumId);
+    
+    return {
+      id: album.id,
+      title: album.name,
+      imageUrl: album.images?.[0]?.url || null,
+      releaseDate: album.release_date,
+      artist: {
+        id: album.artists[0]?.id || '',
+        name: album.artists[0]?.name || 'Unknown Artist'
+      },
+      spotifyUrl: album.external_urls?.spotify,
+      tracks: album.tracks.items.map(track => ({
+        id: track.id,
+        name: track.name,
+        trackNumber: track.track_number,
+        duration: track.duration_ms
+      }))
+    };
+  } catch (error) {
+    console.error('Error fetching Spotify album details:', error);
+    return null;
+  }
+}
